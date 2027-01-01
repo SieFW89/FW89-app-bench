@@ -1,14 +1,21 @@
 # 7cmBench for FW89
 
-Install `bench.pkg89` from Files and open **7cmBench** in Apps. Press Run or the centre key
-to start. Cancel or centre interrupts a run. Leaving the app also cancels a run. Use Left and
-Right after completion to cycle through the CPU score and the four individual scores.
+Open `bench.pkg89` in Files and install **7cmBench**. The slider phone, ruler,
+pixel font and score bars use the MIT-licensed 7cmOS artwork and drawing code
+from `native/bench` at revision `673780f`. The 132×176 layout redraws fine
+labels at native resolution.
 
-After all four tests succeed, FW89 replaces `/data/fw89var/apps/bench.results` with
-the latest four rates. Reopening the app or cancelling a rerun restores **Last CPU score**.
-Press Again or centre to rerun. Incomplete runs leave the saved result intact. **Not saved**
-means the current score is available only on screen. The app checks file size, format version,
-checksum and score ranges before displaying saved results.
+| Screen | Controls |
+| --- | --- |
+| Home | Start or centre runs all four CPU tests. # recalls the last complete result. |
+| Running | Back or centre cancels. Switching apps interrupts the run. |
+| Result | Centre opens Tests. Retry starts again. Back returns home. |
+| Tests | Up and Down scroll through raw rates, individual scores and chip information. Back returns to the result. |
+
+The home screen shows the best overall score. Completed runs replace
+`/data/fw89var/apps/bench.results` with the latest rates and best score.
+Older FW89 1.0 saves initialize both from the last CPU run. Incomplete runs
+preserve the previous save. **Not saved** indicates a storage error.
 
 ## Measurement
 
@@ -28,11 +35,12 @@ callbacks, so a full run can take longer than 23 seconds. Julia and Rays interle
 scanlines and count the actual work done even when a frame is unfinished.
 
 Each score is 7 cm times the measured rate divided by the matching Nokia median from
-`7cmOS/native/bench/reference.h`. The CPU score is their geometric mean. If an allocation
-fails, that test displays **No memory** and the CPU score shows **Incomplete**.
-FW89 lacks the Android OpenGL ES engine used by 7cmOS, so there is no GPU or combined
-score. Different compiler, scheduling and core counts limit comparisons. Emulator
-results measure the emulated environment.
+`7cmOS/native/bench/reference.h`. The CPU score is their geometric mean. The large number
+and ruler show the 7cmOS overall score, the average of CPU and GPU. FW89 lacks
+the Android OpenGL ES engine, so the GPU row reads **No answer** and contributes
+zero. A CPU score of 7.00 cm therefore gives 3.50 cm overall. The CPU row
+shows the full CPU score. Displayed lengths are rounded to two decimals after
+calculation. Emulator results measure the emulated environment.
 
 ## Build and test
 
@@ -48,6 +56,8 @@ build/check
 cc -std=c17 -O2 -Wall -Wextra -Werror -Isrc -I"$FW89/sdk/include" -DFW89_APP_NAME='"bench"' \
   src/cpu.c src/results.c tests/results.c -lm -o build/results
 build/results
+cc -std=c17 -O2 -Wall -Wextra -Werror -Isrc src/cpu.c src/draw.c src/view.c tests/view.c -lm -o build/view
+build/view
 ```
 
 The host test compares fixed-time frame checksums and work counts to the original Linux
@@ -55,3 +65,10 @@ host kernels, repeats the run, and checks reference scaling and invalid rates. D
 math libraries can change floating-point frame checksums.
 
 The storage test uses an in-memory file to check round trips, replacement failures, incomplete runs and damaged or truncated files.
+
+
+The display test checks the 240×320 result and three scroll positions against
+the original English and Russian pixel checksums. For a direct comparison
+against the 7cmOS kernels, run `tests/compare.sh` on Linux with a local checkout
+at `../../7cmOS/native/bench` or set `BENCH_SOURCE` to that directory. It checks
+every pixel and work count at five times per workload and compares overall scores.

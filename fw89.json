@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "name": "bench",
-  "version": "1.0",
+  "version": "1.1",
   "title": "7cmBench",
-  "description": "Measure CPU performance with Life, Julia, Ruler and Rays. See the CPU score in centimetres relative to the Nokia 2780 Flip.",
+  "description": "Measure CPU performance with Life, Julia, Ruler and Rays. Compare CPU and overall scores on the 7cmOS ruler.",
   "icon": 65,
   "license": "MIT"
 }
